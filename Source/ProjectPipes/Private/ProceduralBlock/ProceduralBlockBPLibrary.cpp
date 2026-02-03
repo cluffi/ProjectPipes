@@ -1,9 +1,16 @@
 #include "ProceduralBlock/ProceduralBlockBPLibrary.h"
+#include "ProceduralBlock/GenerationPrimaryDataAsset.h"
+#include "ProceduralBlock/DistrictsDataAsset.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/AssetManager.h"
 
-TArray<FLevelTreeLayer> UProceduralBlockBPLibrary::GenerateLevelTree(int32 Height, int32 Width, int32 BossLevelPeriod, int32 BossLevelDelta, int32 Depth)
+TArray<FLevelTreeLayer> UProceduralBlockBPLibrary::GenerateLevelTree(int32 Height, int32 Width, int32 BossLevelPeriod, int32 BossLevelDelta, int32 Depth, int32 Outputs)
 {
 	if (Width < 2)
 		Width = 2;
+
+	if (Outputs < 1)
+		Outputs = 1;
 
 	if (Height < 2)
 		Height = 2;
@@ -34,7 +41,7 @@ TArray<FLevelTreeLayer> UProceduralBlockBPLibrary::GenerateLevelTree(int32 Heigh
 			break;
 		}
 
-		if (i == Unique)
+		if (i == Unique && i != Height - 2)
 		{
 			Tree[i].bIsUnique = true;
 
@@ -100,13 +107,13 @@ TArray<FLevelTreeLayer> UProceduralBlockBPLibrary::GenerateLevelTree(int32 Heigh
 		for (int32 j = 0; j < Layer.LayerNodes.Num(); j++)
 		{
 			FLevelTreeNode& Node = Layer.LayerNodes[j];
-			int32 AmountOfOutputs = FMath::RandRange(1, Width);
+			int32 AmountOfOutputs = FMath::RandRange(1, Outputs);
 			
-			Layer.LayerNodes[j].Outputs = GetSomeRandomNumbers(Tree[i + 1].LayerNodes[0].Id, LastId, AmountOfOutputs);
+			Layer.LayerNodes[j].Outputs = GetSomeRandomUniqueNumbers(Tree[i + 1].LayerNodes[0].Id, LastId, AmountOfOutputs);
 
 			for (int32 Target : Layer.LayerNodes[j].Outputs)
 			{
-				GetNodeFromTree(Tree, Target)->Inputs.Add(Node.Id);
+				GetNodeFromTreeById(Tree, Target)->Inputs.Add(Node.Id);
 			}
 		}
 	}
@@ -129,15 +136,13 @@ TArray<FLevelTreeLayer> UProceduralBlockBPLibrary::GenerateLevelTree(int32 Heigh
 		{
 			FLevelTreeNode& Node = Layer.LayerNodes[j];
 
-
-
 			if (Node.Inputs.IsEmpty())
 			{
-				int32 InputNode = FMath::RandRange(LastId, Tree[i - 1].LayerNodes[0].Id);
+				int32 InputNode = FMath::RandRange(LastId, Tree[i - 1].LayerNodes.Last().Id);
 
 				Layer.LayerNodes[j].Inputs.Add(InputNode);
 
-				GetNodeFromTree(Tree, InputNode)->Outputs.Add(Node.Id);
+				GetNodeFromTreeById(Tree, InputNode)->Outputs.Add(Node.Id);
 			}
 		}
 	}
@@ -165,7 +170,7 @@ TArray<FLevelTreeLayer> UProceduralBlockBPLibrary::GenerateLevelTree(int32 Heigh
 	return Tree;
 }
 
-TArray<int32> UProceduralBlockBPLibrary::GetSomeRandomNumbers(int32 Min, int32 Max, int32 Amount)
+TArray<int32> UProceduralBlockBPLibrary::GetSomeRandomUniqueNumbers(int32 Min, int32 Max, int32 Amount)
 {
 	TArray<int32> Result = TArray<int32>();
 	int32 RandValue;
@@ -192,7 +197,7 @@ TArray<int32> UProceduralBlockBPLibrary::GetSomeRandomNumbers(int32 Min, int32 M
 	return Result;
 }
 
-FLevelTreeNode* UProceduralBlockBPLibrary::GetNodeFromTree(TArray<FLevelTreeLayer>& Tree, int32 Id)
+FLevelTreeNode* UProceduralBlockBPLibrary::GetNodeFromTreeById(TArray<FLevelTreeLayer>& Tree, int32 Id)
 {
 	for (FLevelTreeLayer& Layer : Tree)
 	{
@@ -202,5 +207,183 @@ FLevelTreeNode* UProceduralBlockBPLibrary::GetNodeFromTree(TArray<FLevelTreeLaye
 				return &Node;
 		}
 	}
+
 	return nullptr;
+}
+
+void UProceduralBlockBPLibrary::GenerateRoad(FVector Start, FVector End, FRoad Road, UObject* WorldContextObject)
+{
+
+}
+
+void UProceduralBlockBPLibrary::Loaded()
+{
+	UE_LOG(LogTemp, Log, TEXT("Loaded deligate"));
+}
+
+void UProceduralBlockBPLibrary::GenerateDistrict(FVector DistrictLocation, AActor* Domain, UObject* WorldContextObject)
+{
+	FString Path;
+
+	Path = TEXT("UGenerationPrimaryDataAsset'/Game/ProceduralBlock/Data/DataAssets/CityBaseMeshesDataAsset.CityBaseMeshesDataAsset'");
+	FSoftObjectPath GenerationPrimaryDataAsset(Path);
+	UGenerationPrimaryDataAsset* Asset = Cast<UGenerationPrimaryDataAsset>(GenerationPrimaryDataAsset.TryLoad());
+	if (!Asset)
+	{
+		UE_LOG(LogTemp, Log, TEXT("Can't load asset: %s"), *Path);
+		return;
+	}
+
+	//UGenerationPrimaryDataAsset* Asset;
+	//UAssetManager* AssetManager = UAssetManager::GetIfInitialized();
+	//FPrimaryAssetId AssetId = FPrimaryAssetId(UGenerationPrimaryDataAsset::StaticClass()->GetFName(), TEXT("CityBaseMeshesDataAsset"));
+
+	//if (!AssetManager->GetPrimaryAssetObject(AssetId))
+	//{
+	//	Asset = Cast<UGenerationPrimaryDataAsset>(AssetManager->LoadPrimaryAsset(AssetId, TArray<FName>{TEXT("Town")}, FStreamableDelegate::CreateStatic(& UProceduralBlockBPLibrary::Loaded)).Get()->GetLoadedAsset());
+	//	
+	//	if (IsValid(Asset))
+	//	{
+	//		UE_LOG(LogTemp, Log, TEXT("Loaded"));
+	//	}
+	//	else
+	//	{
+	//		UE_LOG(LogTemp, Log, TEXT("Not loaded"));
+	//		return;
+	//	}
+	//}
+	//else
+	//{
+	//	Asset = Cast<UGenerationPrimaryDataAsset>(AssetManager->GetPrimaryAssetObject(AssetId));
+	//	UE_LOG(LogTemp, Log, TEXT("Alredy loaded"));
+	//}
+
+	Path = TEXT("UDistrictsDataAsset'/Game/ProceduralBlock/Data/DataAssets/DistrictsDataAsset.DistrictsDataAsset'");
+	FSoftObjectPath DistrictsDataAsset(Path);
+	UDistrictsDataAsset* LoadedDistrictsDataAsset = Cast<UDistrictsDataAsset>(DistrictsDataAsset.TryLoad());
+	if (!LoadedDistrictsDataAsset)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Can't load asset: %s"), *Path);
+		return;
+	}
+
+	FDistrict District = LoadedDistrictsDataAsset->Districts[FMath::RandHelper(LoadedDistrictsDataAsset->Districts.Num())]; // Get random district
+	
+	TArray<UInstancedStaticMeshComponent*> HISMCs;
+	Domain->GetComponents(HISMCs);
+
+	for (const FDistrictElement& DistrictElement : District.DistrictElements)
+	{
+		bool bIsHISMExist = false;
+		for (UInstancedStaticMeshComponent* HISMC : HISMCs)
+		{
+			if (FSoftObjectPath(HISMC->GetStaticMesh()) == DistrictElement.Mesh.ToSoftObjectPath())
+			{
+				bIsHISMExist = true;
+
+				for (FTransform Transform : DistrictElement.Transforms)
+				{
+					HISMC->AddInstance(Transform);
+				}
+				break;
+			}
+		}
+
+		if (!bIsHISMExist)
+		{
+			UInstancedStaticMeshComponent* NewHISMC = Cast<UInstancedStaticMeshComponent>(Domain->AddComponentByClass(UInstancedStaticMeshComponent::StaticClass(), false, FTransform(), false));
+			NewHISMC->SetStaticMesh(DistrictElement.Mesh.Get());
+			
+			for (FTransform Transform : DistrictElement.Transforms)
+			{
+				NewHISMC->AddInstance(Transform);
+			}
+		}
+	}
+}
+
+void UProceduralBlockBPLibrary::GenerateCross(FVector Location, UObject* WorldContextObject)
+{
+
+}
+
+void UProceduralBlockBPLibrary::GenerateTown(int32 Width, int32 Height, int32 OffsetX, int32 OffsetY, FVector DistrictHalfBounds, int32 CrossLeage, UObject* WorldContextObject)
+{
+	if (Width < 1)
+		Width = 1;
+
+	if (Height < 1)
+		Height = 1;
+
+	if (OffsetX < 0)
+		OffsetX = 0;
+
+	if (OffsetY < 0)
+		OffsetY = 0;
+
+	FVector LastPoint = FVector::ZeroVector;
+	FRoad None(ERoadType::None, 0), Narrow(ERoadType::Narrow, 1), Medium(ERoadType::Medium, 2), Wide(ERoadType::Wide, 3);
+	int32 NarrowStreetX = 100, NarrowStreetY = 200, MediumStreetX = 200, MediumStreetY = 400, WideStreetX = 400, WideStreetY = 800;
+	FRoad CurrentRoad = None;
+
+	for (int32 i = 0; i < Height; i++) // Y coordinate
+	{
+		for (int32 j = 0; j < Width; j++) // X coordinate
+		{
+			FVector Location(0.0f, 0.0f, 0.0f);
+			FRotator Rotation(0.0f, 0.0f, 0.0f);
+			FActorSpawnParameters SpawnInfo;
+			UWorld* World = GEngine->GetWorldFromContextObjectChecked(WorldContextObject);
+			AActor* Domain = World->SpawnActor<AActor>(Location, Rotation, SpawnInfo);
+
+			GenerateDistrict(LastPoint + DistrictHalfBounds, Domain, WorldContextObject);
+			LastPoint.X += DistrictHalfBounds.X * 2;
+
+
+			CurrentRoad = None;
+
+			if (j % NarrowStreetX + OffsetX == 0)
+				CurrentRoad = Narrow;
+			
+			if (j % MediumStreetX + OffsetX == 0)
+				CurrentRoad = Medium;
+			
+			if (j % WideStreetX + OffsetX == 0)
+				CurrentRoad = Wide;
+
+			GenerateRoad(
+				FVector(LastPoint.X - DistrictHalfBounds.X * 2 + CrossLeage, LastPoint.Y - CurrentRoad.RoadWidth / 2, LastPoint.Z),
+				FVector(LastPoint.X - CrossLeage, LastPoint.Y - CurrentRoad.RoadWidth / 2, LastPoint.Z),
+				CurrentRoad, WorldContextObject);
+			
+			if (i == Height - 1)
+			{
+				GenerateRoad(
+					FVector(LastPoint.X - CrossLeage, LastPoint.Y + DistrictHalfBounds.Y * 2 + CurrentRoad.RoadWidth, LastPoint.Z),
+					FVector(LastPoint.X - DistrictHalfBounds.X * 2 + CrossLeage, LastPoint.Y + DistrictHalfBounds.Y * 2 + CurrentRoad.RoadWidth, LastPoint.Z),
+					CurrentRoad, WorldContextObject);
+			}
+
+			CurrentRoad = None;
+
+			if (i % NarrowStreetY + OffsetY == 0)
+				CurrentRoad = Narrow;
+
+			if (i % MediumStreetY + OffsetY == 0)
+				CurrentRoad = Medium;
+
+			if (i % WideStreetY + OffsetY == 0)
+				CurrentRoad = Wide;
+
+			GenerateRoad(
+				FVector(LastPoint.X - DistrictHalfBounds.X * 2 - CurrentRoad.RoadWidth / 2, LastPoint.Y + CrossLeage, LastPoint.Z),
+				FVector(LastPoint.X - DistrictHalfBounds.X * 2 - CurrentRoad.RoadWidth / 2, LastPoint.Y + DistrictHalfBounds.Y * 2 - CrossLeage, LastPoint.Z),
+				CurrentRoad, WorldContextObject);
+		}
+
+		GenerateRoad(
+			FVector(LastPoint.X + CurrentRoad.RoadWidth, LastPoint.Y + CrossLeage, LastPoint.Z),
+			FVector(LastPoint.X + CurrentRoad.RoadWidth, LastPoint.Y + DistrictHalfBounds.Y * 2 - CrossLeage, LastPoint.Z),
+			CurrentRoad, WorldContextObject);
+	}
 }

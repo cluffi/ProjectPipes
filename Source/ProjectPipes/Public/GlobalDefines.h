@@ -57,3 +57,60 @@ struct FLevelTreeLayer
 	UPROPERTY(BlueprintReadWrite)
 	TArray<FLevelTreeNode> LayerNodes;
 };
+
+USTRUCT(BlueprintType)
+struct FStats
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite)
+	double CharacterSpeed;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0"))
+	double Hp;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0"))
+	double MaxHp;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0"))
+	double Level;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
+	double Ultimate;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0"))
+	double Cooldown;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0"))
+	double TradeCurrency;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0"))
+	double CraftCurrency;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0"))
+	double Armor;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0"))
+	double MaxArmor;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
+	double FisicalResist;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
+	double FireResist;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
+	double IceResist;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
+	double LightningResist;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
+	double PoisonResist;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
+	double StunResist;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
+	double ThrowResist;
+};
