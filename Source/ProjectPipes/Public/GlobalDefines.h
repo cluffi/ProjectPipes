@@ -1,6 +1,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UIBlock/LoadingScreen.h"
+#include "UIBlock/ChangeLevel.h"
+#include "UIBlock/IngameUIDataAsset.h"
 #include "GlobalDefines.generated.h"
 
 UENUM(BlueprintType)
@@ -30,6 +33,9 @@ struct FLevelTreeNode
 	UPROPERTY(BlueprintReadWrite)
 	TArray<int32> Outputs;
 
+	UPROPERTY(BlueprintReadWrite)
+	bool bIsValid = true;
+
 	FLevelTreeNode() = default;
 	FLevelTreeNode(const FLevelTreeNode&) = default;
 	FLevelTreeNode& operator=(const FLevelTreeNode&) = default;
@@ -40,6 +46,11 @@ struct FLevelTreeNode
 		Type = _Type;
 		Inputs = TArray<int32>();
 		Outputs = TArray<int32>();
+	}
+
+	bool IsValid()
+	{
+		return bIsValid;
 	}
 };
 
@@ -113,4 +124,45 @@ struct FStats
 
 	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
 	double ThrowResist;
+};
+
+UENUM(BlueprintType)
+enum class EGenerationState : uint8
+{
+	Initialization,
+	SpawnObjects
+};
+
+
+USTRUCT(BlueprintType)
+struct FGenerationParams
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite)
+	EGenerationState State;
+
+	UPROPERTY(BlueprintReadWrite, meta = (ClampMin = "0", ClampMax = "100"))
+	float TaskBarValue;
+
+	UPROPERTY(BlueprintReadWrite)
+	AActor* Domain;
+
+	UPROPERTY(BlueprintReadWrite)
+	int32 HISMComponentIndex;
+
+	UPROPERTY(BlueprintReadWrite)
+	int32 HISMInstanceIndex;
+};
+
+USTRUCT(BlueprintType)
+struct FIngameUI
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite)
+	ULoadingScreen* LoadingScreen;
+
+	UPROPERTY(BlueprintReadWrite)
+	UChangeLevel* ChangeLevel;
 };
