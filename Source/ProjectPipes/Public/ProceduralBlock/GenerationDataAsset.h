@@ -5,18 +5,18 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "ProceduralBlockDefines.h"
-#include "DistrictsDataAsset.generated.h"
+#include "GenerationDataAsset.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class PROJECTPIPES_API UDistrictsDataAsset : public UDataAsset
+class PROJECTPIPES_API UGenerationDataAsset : public UDataAsset
 {
 	GENERATED_BODY()
 
 public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TArray<FDistrict> Districts;
+	TArray<FGeneration> Districts;
 };
