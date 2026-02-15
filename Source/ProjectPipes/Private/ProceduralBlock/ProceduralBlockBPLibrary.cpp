@@ -1,8 +1,9 @@
 #include "ProceduralBlock/ProceduralBlockBPLibrary.h"
 #include "ProceduralBlock/GenerationPrimaryDataAsset.h"
-#include "ProceduralBlock/DistrictsDataAsset.h"
+#include "ProceduralBlock/GenerationDataAsset.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/AssetManager.h"
+#include "Global/CustomGameInstance.h"
 
 TArray<FLevelTreeLayer> UProceduralBlockBPLibrary::GenerateLevelTree(int32 Height, int32 Width, int32 BossLevelPeriod, int32 BossLevelDelta, int32 Depth, int32 Outputs)
 {
@@ -211,28 +212,39 @@ FLevelTreeNode* UProceduralBlockBPLibrary::GetNodeFromTreeById(TArray<FLevelTree
 	return nullptr;
 }
 
+void UProceduralBlockBPLibrary::GetNodeFromTreeById(TArray<FLevelTreeLayer> Tree, int32 Id, FLevelTreeNode& ResultNode)
+{
+	for (FLevelTreeLayer& Layer : Tree)
+	{
+		for (FLevelTreeNode& Node : Layer.LayerNodes)
+		{
+			if (Node.Id == Id)
+			{
+				ResultNode = Node;
+				return;
+			}
+		}
+	}
+	ResultNode.bIsValid = false;
+}
+
 void UProceduralBlockBPLibrary::GenerateRoad(FVector Start, FVector End, FRoad Road, UObject* WorldContextObject)
 {
 
 }
 
-void UProceduralBlockBPLibrary::Loaded()
-{
-	UE_LOG(LogTemp, Log, TEXT("Loaded deligate"));
-}
-
-void UProceduralBlockBPLibrary::GenerateDistrict(FVector DistrictLocation, AActor* Domain, UObject* WorldContextObject)
+void UProceduralBlockBPLibrary::GenerateDistrict(FVector DistrictLocation, FGeneration& GenerationStruct, UObject* WorldContextObject)
 {
 	FString Path;
 
-	Path = TEXT("UGenerationPrimaryDataAsset'/Game/ProceduralBlock/Data/DataAssets/CityBaseMeshesDataAsset.CityBaseMeshesDataAsset'");
+	/*Path = TEXT("UGenerationPrimaryDataAsset'/Game/ProceduralBlock/Data/DataAssets/CityBaseMeshesDataAsset.CityBaseMeshesDataAsset'");
 	FSoftObjectPath GenerationPrimaryDataAsset(Path);
 	UGenerationPrimaryDataAsset* Asset = Cast<UGenerationPrimaryDataAsset>(GenerationPrimaryDataAsset.TryLoad());
 	if (!Asset)
 	{
 		UE_LOG(LogTemp, Log, TEXT("Can't load asset: %s"), *Path);
 		return;
-	}
+	}*/
 
 	//UGenerationPrimaryDataAsset* Asset;
 	//UAssetManager* AssetManager = UAssetManager::GetIfInitialized();
@@ -258,46 +270,51 @@ void UProceduralBlockBPLibrary::GenerateDistrict(FVector DistrictLocation, AActo
 	//	UE_LOG(LogTemp, Log, TEXT("Alredy loaded"));
 	//}
 
-	Path = TEXT("UDistrictsDataAsset'/Game/ProceduralBlock/Data/DataAssets/DistrictsDataAsset.DistrictsDataAsset'");
+	Path = TEXT("UGenerationDataAsset'/Game/ProceduralBlock/Data/DataAssets/DistrictsDataAsset.DistrictsDataAsset'");
 	FSoftObjectPath DistrictsDataAsset(Path);
-	UDistrictsDataAsset* LoadedDistrictsDataAsset = Cast<UDistrictsDataAsset>(DistrictsDataAsset.TryLoad());
+	UGenerationDataAsset* LoadedDistrictsDataAsset = Cast<UGenerationDataAsset>(DistrictsDataAsset.TryLoad());
 	if (!LoadedDistrictsDataAsset)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Can't load asset: %s"), *Path);
 		return;
 	}
 
-	FDistrict District = LoadedDistrictsDataAsset->Districts[FMath::RandHelper(LoadedDistrictsDataAsset->Districts.Num())]; // Get random district
-	
-	TArray<UInstancedStaticMeshComponent*> HISMCs;
-	Domain->GetComponents(HISMCs);
+	FGeneration District = LoadedDistrictsDataAsset->Districts[FMath::RandHelper(LoadedDistrictsDataAsset->Districts.Num())]; // Get random district
 
-	for (const FDistrictElement& DistrictElement : District.DistrictElements)
+	MergeGenerationStructs(GenerationStruct, District, DistrictLocation);
+
+	//GenerationStruct.GenerationElements.Append(District.GenerationElements);
+
+}
+
+void UProceduralBlockBPLibrary::MergeGenerationStructs(FGeneration& SourceGenerationStruct, const FGeneration& GenerationStructToAppend, FVector TranslationOffset = FVector::ZeroVector)
+{
+	for (const FGenerationElement& GenerationElement : GenerationStructToAppend.GenerationElements)
 	{
-		bool bIsHISMExist = false;
-		for (UInstancedStaticMeshComponent* HISMC : HISMCs)
-		{
-			if (FSoftObjectPath(HISMC->GetStaticMesh()) == DistrictElement.Mesh.ToSoftObjectPath())
-			{
-				bIsHISMExist = true;
+		bool bIsMeshExist = false;
 
-				for (FTransform Transform : DistrictElement.Transforms)
+		for (FGenerationElement& SourceGenerationElement : SourceGenerationStruct.GenerationElements)
+		{
+			if (SourceGenerationElement.Mesh == GenerationElement.Mesh)
+			{
+				for (FTransform Transform : GenerationElement.Transforms)
 				{
-					HISMC->AddInstance(Transform);
+					Transform.SetLocation(TranslationOffset + Transform.GetLocation());
+					SourceGenerationElement.Transforms.Add(Transform);
+					bIsMeshExist = true;
 				}
-				break;
 			}
 		}
 
-		if (!bIsHISMExist)
+		if (!bIsMeshExist)
 		{
-			UInstancedStaticMeshComponent* NewHISMC = Cast<UInstancedStaticMeshComponent>(Domain->AddComponentByClass(UInstancedStaticMeshComponent::StaticClass(), false, FTransform(), false));
-			NewHISMC->SetStaticMesh(DistrictElement.Mesh.Get());
-			
-			for (FTransform Transform : DistrictElement.Transforms)
+			FGenerationElement NewGenerationElement = GenerationElement;
+			for (FTransform& Transform : NewGenerationElement.Transforms)
 			{
-				NewHISMC->AddInstance(Transform);
+				Transform.SetLocation(TranslationOffset + Transform.GetLocation());
 			}
+
+			SourceGenerationStruct.GenerationElements.Add(NewGenerationElement);
 		}
 	}
 }
@@ -307,7 +324,7 @@ void UProceduralBlockBPLibrary::GenerateCross(FVector Location, UObject* WorldCo
 
 }
 
-void UProceduralBlockBPLibrary::GenerateTown(int32 Width, int32 Height, int32 OffsetX, int32 OffsetY, FVector DistrictHalfBounds, int32 CrossLeage, UObject* WorldContextObject)
+void UProceduralBlockBPLibrary::GenerateTown(int32 Width, int32 Height, int32 OffsetX, int32 OffsetY, FVector DistrictHalfBounds, int32 CrossLeage, FGeneration& GenerationStruct, UObject* WorldContextObject)
 {
 	if (Width < 1)
 		Width = 1;
@@ -325,20 +342,19 @@ void UProceduralBlockBPLibrary::GenerateTown(int32 Width, int32 Height, int32 Of
 	FRoad None(ERoadType::None, 0), Narrow(ERoadType::Narrow, 1), Medium(ERoadType::Medium, 2), Wide(ERoadType::Wide, 3);
 	int32 NarrowStreetX = 100, NarrowStreetY = 200, MediumStreetX = 200, MediumStreetY = 400, WideStreetX = 400, WideStreetY = 800;
 	FRoad CurrentRoad = None;
-
+	
 	for (int32 i = 0; i < Height; i++) // Y coordinate
 	{
 		for (int32 j = 0; j < Width; j++) // X coordinate
 		{
-			FVector Location(0.0f, 0.0f, 0.0f);
+			/*FVector Location(0.0f, 0.0f, 0.0f);
 			FRotator Rotation(0.0f, 0.0f, 0.0f);
 			FActorSpawnParameters SpawnInfo;
 			UWorld* World = GEngine->GetWorldFromContextObjectChecked(WorldContextObject);
-			AActor* Domain = World->SpawnActor<AActor>(Location, Rotation, SpawnInfo);
+			AActor* Domain = World->SpawnActor<AActor>(Location, Rotation, SpawnInfo);*/
 
-			GenerateDistrict(LastPoint + DistrictHalfBounds, Domain, WorldContextObject);
+			GenerateDistrict(LastPoint + DistrictHalfBounds, GenerationStruct, WorldContextObject);
 			LastPoint.X += DistrictHalfBounds.X * 2;
-
 
 			CurrentRoad = None;
 
@@ -385,5 +401,106 @@ void UProceduralBlockBPLibrary::GenerateTown(int32 Width, int32 Height, int32 Of
 			FVector(LastPoint.X + CurrentRoad.RoadWidth, LastPoint.Y + CrossLeage, LastPoint.Z),
 			FVector(LastPoint.X + CurrentRoad.RoadWidth, LastPoint.Y + DistrictHalfBounds.Y * 2 - CrossLeage, LastPoint.Z),
 			CurrentRoad, WorldContextObject);
+
+		LastPoint.Y += DistrictHalfBounds.Y * 2;
+		LastPoint.X = 0;
 	}
+}
+
+
+bool UProceduralBlockBPLibrary::GenerateLocation(const FGeneration& GenerationStruct, TWeakObjectPtr<UWorld> World)
+{
+	if (!World.IsValid())
+	{
+		UE_LOG(LogTemp, Error, TEXT("TWeakObjectPtr<UWorld> is invalid"));
+		return false;
+	}
+
+	UCustomGameInstance* GameInstance = Cast<UCustomGameInstance>(World->GetGameInstance());
+
+	if (!GameInstance)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Cast UGameInstance to UCustomGameInstance failed"));
+		return false;
+	}
+
+	const FGenerationParams& GenerationParams = GameInstance->GenerationParams;
+	double TimeBudget = 0.00002;
+
+	switch (GenerationParams.State)
+	{
+	case EGenerationState::Initialization:
+	{
+		FVector Location(0.0f, 0.0f, 0.0f);
+		FRotator Rotation(0.0f, 0.0f, 0.0f);
+		FActorSpawnParameters SpawnInfo;
+		GameInstance->GenerationParams.Domain = World->SpawnActor<AActor>(Location, Rotation, SpawnInfo);
+		GameInstance->GenerationParams.State = EGenerationState::SpawnObjects;
+		GameInstance->GenerationParams.HISMComponentIndex = 0;
+		GameInstance->GenerationParams.HISMInstanceIndex = 0;
+		UE_LOG(LogTemp, Log, TEXT("Initialization was ended"));
+		return true;
+	}
+	case EGenerationState::SpawnObjects:
+	{
+		double Start = FPlatformTime::Seconds();
+
+		if (!GameInstance->GenerationParams.Domain)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Domain Actor dosen't exist"));
+			return false;
+		}
+
+		//TArray<UInstancedStaticMeshComponent*> HISMCs;
+		//GameInstance->GenerationParams.Domain->GetComponents(HISMCs);
+		for (int32 i = GameInstance->GenerationParams.HISMComponentIndex; i < GenerationStruct.GenerationElements.Num(); i++)
+		//for (const FGenerationElement& GenerationElement : GenerationStruct.GenerationElements)
+		{
+			const FGenerationElement& GenerationElement = GenerationStruct.GenerationElements[i];
+			//bool bIsHISMExist = false;
+
+			//for (UInstancedStaticMeshComponent* HISMC : HISMCs)
+			//{
+			//	if (FSoftObjectPath(HISMC->GetStaticMesh()) == GenerationElement.Mesh.ToSoftObjectPath())
+			//	{
+			//		bIsHISMExist = true;
+
+			//		for (const FTransform& Transform : GenerationElement.Transforms)
+			//		{
+			//			HISMC->AddInstance(Transform);
+			//		}
+			//		break;
+			//	}
+			//}
+
+			UInstancedStaticMeshComponent* NewHISMC = Cast<UInstancedStaticMeshComponent>(GameInstance->GenerationParams.Domain->AddComponentByClass(UInstancedStaticMeshComponent::StaticClass(), false, FTransform(), false));
+			//HISMCs.Add(NewHISMC);
+			NewHISMC->SetStaticMesh(GenerationElement.Mesh.Get());
+			for (int32 j = GameInstance->GenerationParams.HISMInstanceIndex; j < GenerationElement.Transforms.Num(); j++)
+			//for (const FTransform& Transform : GenerationElement.Transforms)
+			{
+				NewHISMC->AddInstance(GenerationElement.Transforms[j]);
+
+				double End = FPlatformTime::Seconds();
+				if (End - Start >= TimeBudget)
+				{
+					if (j == GenerationElement.Transforms.Num() - 1)
+					{
+						GameInstance->GenerationParams.HISMComponentIndex = i + 1;
+						GameInstance->GenerationParams.HISMInstanceIndex = 0;
+					}
+					else
+					{
+						GameInstance->GenerationParams.HISMComponentIndex = i;
+						GameInstance->GenerationParams.HISMInstanceIndex = j + 1;
+					}
+					UE_LOG(LogTemp, Log, TEXT("Generation step time: %f ms, i: %d, j: %d, %d, %d"), (End - Start)*1000, i, j, GenerationStruct.GenerationElements.Num(), GenerationElement.Transforms.Num());
+					return true;
+				}
+			}
+		}
+	}
+	}
+
+	return false;
 }

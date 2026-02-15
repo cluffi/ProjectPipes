@@ -17,12 +17,15 @@ struct FRoad
 {
 	GENERATED_BODY()
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	ERoadType Type;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	double RoadWidth;
 };
 
 USTRUCT(BlueprintType)
-struct FDistrictElement
+struct FGenerationElement
 {
 	GENERATED_BODY()
 
@@ -34,10 +37,10 @@ struct FDistrictElement
 };
 
 USTRUCT(BlueprintType)
-struct FDistrict
+struct FGeneration
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TArray<FDistrictElement> DistrictElements;
+	TArray<FGenerationElement> GenerationElements;
 };
