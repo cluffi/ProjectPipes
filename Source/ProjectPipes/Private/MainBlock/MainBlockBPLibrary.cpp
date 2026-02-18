@@ -36,6 +36,7 @@ void UMainBlockBPLibrary::StartGame(UObject* WorldContextObject)
 
 	GameInstance->LevelTree = UProceduralBlockBPLibrary::GenerateLevelTree(10, 2, 3, 0, 2, 2);
 	GameInstance->CurrentLevelId = 0;
+	GameInstance->GenerationFrameTime = 0.0002;
 
 	LoadIngameContentAssets(WorldContextObject);
 	//FString Path = TEXT("UIngameContentDataAsset'/Game/UIBlock/Data/DataAssets/IngameUIDataAsset.IngameUIDataAsset'");
@@ -289,7 +290,8 @@ void UMainBlockBPLibrary::OnLevelEnded(UObject* WorldContextObject)
 	}
 	else
 	{
-		UE_LOG(LogTemp, Log, TEXT("Node id is invalid"));
+		UE_LOG(LogTemp, Error, TEXT("GetNodeFromTreeById return nullptr"));
+		return;
 	}
 
 	//Show level change or endgame UI
@@ -315,7 +317,16 @@ void UMainBlockBPLibrary::OnLevelChanged(int32 LevelId, UObject* WorldContextObj
 		return;
 	}
 	
-	//show loading scrin
+	FLevelTreeNode* Level = UProceduralBlockBPLibrary::GetNodeFromTreeById(GameInstance->LevelTree, GameInstance->CurrentLevelId);
+
+	if (!Level)
+	{
+		UE_LOG(LogTemp, Error, TEXT("GetNodeFromTreeById return nullptr"));
+		return;
+	}
+
+	GameInstance->CurrentLevelId = LevelId;
+
 	GameInstance->LoadingTimeStart = FPlatformTime::Seconds();
 
 	if (!GameInstance->IngameUI.LoadingScreen)
@@ -323,8 +334,6 @@ void UMainBlockBPLibrary::OnLevelChanged(int32 LevelId, UObject* WorldContextObj
 		GameInstance->IngameUI.LoadingScreen = CreateWidget<ULoadingScreen>(World, GameInstance->IngameContentDataAsset->IngameUI->LoadingScreenWidget);
 	}
 	GameInstance->IngameUI.LoadingScreen->AddToViewport();
-
-	FLevelTreeNode* Level = UProceduralBlockBPLibrary::GetNodeFromTreeById(GameInstance->LevelTree, GameInstance->CurrentLevelId);
 
 	//LoadAssets
 	LoadLevelAssets(Level->Type, WorldContextObject);
@@ -426,7 +435,7 @@ void UMainBlockBPLibrary::ClearLevel(UObject* WorldContextObject)
 
 	for (int32 i = 0; i < ActorsToDelete.Num(); i++)
 	{
-		UE_LOG(LogTemp, Log, TEXT("%s"), *ActorsToDelete[i]->GetName());
+		//UE_LOG(LogTemp, Log, TEXT("%s"), *ActorsToDelete[i]->GetName());
 		//ActorsToDelete[i]->Destroy();
 	}
 

@@ -34,6 +34,9 @@ public:
 	UPROPERTY(BlueprintType, BlueprintReadWrite)
 	double LoadingTimeStart;
 
+	UPROPERTY(BlueprintType, BlueprintReadWrite)
+	double GenerationFrameTime;
+
 	//UI
 	UPROPERTY(BlueprintType, BlueprintReadWrite)
 	FIngameUI IngameUI;

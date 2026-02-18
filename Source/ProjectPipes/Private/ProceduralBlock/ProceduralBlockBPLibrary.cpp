@@ -425,7 +425,7 @@ bool UProceduralBlockBPLibrary::GenerateLocation(const FGeneration& GenerationSt
 	}
 
 	const FGenerationParams& GenerationParams = GameInstance->GenerationParams;
-	double TimeBudget = 0.00002;
+	double TimeBudget = GameInstance->GenerationFrameTime;
 
 	switch (GenerationParams.State)
 	{
