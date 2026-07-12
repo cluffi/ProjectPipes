@@ -1,0 +1,96 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "GlobalDefines.h"
+#include "PlayerCharacter.generated.h"
+
+class USpringArmComponent;
+class UCameraComponent;
+class UStaticMeshComponent;
+class UInputMappingContext;
+class UInputAction;
+struct FInputActionValue;
+
+UCLASS()
+class PROJECTPIPES_API APlayerCharacter : public ACharacter
+{
+	GENERATED_BODY()
+
+public:
+	APlayerCharacter();
+
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+	// Геттер и сеттер для стат
+	void SetStats(const FStats& NewStats) { Stats = NewStats; }
+	FStats GetStats() const { return Stats; }
+
+protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+	TObjectPtr<USpringArmComponent> SpringArm;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+	TObjectPtr<UCameraComponent> Camera;
+
+	// Плейсхолдер, по сути капсула, заменить бы на игрока :)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> VisualMesh;
+
+	// Конус указывающий на место куда целится перс
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> AimIndicator;
+
+	// Ввод
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputMappingContext> DefaultMappingContext;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> MoveAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> ZoomAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> RotateCameraAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> RotateCameraHoldAction;  
+
+	// Настройки можно менять ниже
+	UPROPERTY(EditAnywhere, Category = "Camera")
+	float MinArmLength = 400.f;
+
+	UPROPERTY(EditAnywhere, Category = "Camera")
+	float MaxArmLength = 2500.f;
+
+	UPROPERTY(EditAnywhere, Category = "Camera")
+	float ZoomStep = 150.f;
+
+	UPROPERTY(EditAnywhere, Category = "Camera")
+	float ZoomInterpSpeed = 10.f;
+
+	UPROPERTY(EditAnywhere, Category = "Camera")
+	float CameraRotateSpeed = 1.f;
+
+	UPROPERTY(EditAnywhere, Category = "Aim")
+	float AimInterpSpeed = 15.f;
+
+	virtual void BeginPlay() override;
+
+private:
+	void Move(const FInputActionValue& Value);
+	void Zoom(const FInputActionValue& Value);
+	void RotateCamera(const FInputActionValue& Value);
+	void StartRotateCamera(const FInputActionValue& Value);
+	void StopRotateCamera(const FInputActionValue& Value);
+
+	void UpdateAim(float DeltaSeconds);
+
+	float TargetArmLength = 1200.f;
+	bool bRotatingCamera = false;
+
+	UPROPERTY()
+	FStats Stats;
+};
