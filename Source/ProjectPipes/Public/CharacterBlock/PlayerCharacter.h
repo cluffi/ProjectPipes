@@ -80,10 +80,19 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	UFUNCTION(BlueprintCallable, Category = "PlayerCharacter", meta = (DisplayName = "Move"))
 	void Move(const FInputActionValue& Value);
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerCharacter", meta = (DisplayName = "Zoom"))
 	void Zoom(const FInputActionValue& Value);
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerCharacter", meta = (DisplayName = "Rotate Camera"))
 	void RotateCamera(const FInputActionValue& Value);
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerCharacter", meta = (DisplayName = "Start Rotate Camera"))
 	void StartRotateCamera(const FInputActionValue& Value);
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerCharacter", meta = (DisplayName = "Stop Rotate Camera"))
 	void StopRotateCamera(const FInputActionValue& Value);
 
 	void UpdateAim(float DeltaSeconds);

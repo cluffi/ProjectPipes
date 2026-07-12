@@ -135,28 +135,6 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerInputComponent))
-	{
-		if (MoveAction)
-		{
-			EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Move);
-		}
-		if (ZoomAction)
-		{
-			EIC->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Zoom);
-		}
-		if (RotateCameraAction)
-		{
-			EIC->BindAction(RotateCameraAction, ETriggerEvent::Triggered, this, &APlayerCharacter::RotateCamera);
-		}
-		if (RotateCameraHoldAction)
-		{
-			EIC->BindAction(RotateCameraHoldAction, ETriggerEvent::Started, this, &APlayerCharacter::StartRotateCamera);
-			EIC->BindAction(RotateCameraHoldAction, ETriggerEvent::Completed, this, &APlayerCharacter::StopRotateCamera);
-			EIC->BindAction(RotateCameraHoldAction, ETriggerEvent::Canceled, this, &APlayerCharacter::StopRotateCamera);
-		}
-	}
-
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
 		if (ULocalPlayer* LP = PC->GetLocalPlayer())
