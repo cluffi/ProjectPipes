@@ -9,7 +9,7 @@
 /**
  * 
  */
-UCLASS()
+UCLASS(BlueprintType)
 class PROJECTPIPES_API ULoadTipsDataAsset : public UDataAsset
 {
 	GENERATED_BODY()

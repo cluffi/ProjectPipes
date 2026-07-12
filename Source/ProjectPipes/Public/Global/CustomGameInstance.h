@@ -17,27 +17,5 @@ class PROJECTPIPES_API UCustomGameInstance : public UGameInstance
 	GENERATED_BODY()
 
 public:
-	//Global DataAssets
-	UPROPERTY(BlueprintType, BlueprintReadWrite)
-	UIngameContentPrimaryDataAsset* IngameContentDataAsset;
 
-	//Level generation
-	UPROPERTY(BlueprintType, BlueprintReadWrite)
-	TArray<FLevelTreeLayer> LevelTree;
-
-	UPROPERTY(BlueprintType, BlueprintReadWrite)
-	int32 CurrentLevelId;
-
-	UPROPERTY(BlueprintType, BlueprintReadWrite)
-	FGenerationParams GenerationParams;
-
-	UPROPERTY(BlueprintType, BlueprintReadWrite)
-	double LoadingTimeStart;
-
-	UPROPERTY(BlueprintType, BlueprintReadWrite)
-	double GenerationFrameTime;
-
-	//UI
-	UPROPERTY(BlueprintType, BlueprintReadWrite)
-	FIngameUI IngameUI;
 };

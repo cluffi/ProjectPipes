@@ -10,7 +10,7 @@
 /**
  * 
  */
-UCLASS()
+UCLASS(BlueprintType)
 class PROJECTPIPES_API UGenerationDataAsset : public UDataAsset
 {
 	GENERATED_BODY()
@@ -18,5 +18,5 @@ class PROJECTPIPES_API UGenerationDataAsset : public UDataAsset
 public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TArray<FGeneration> Districts;
+	TArray<FGeneration> GenerationChunks;
 };

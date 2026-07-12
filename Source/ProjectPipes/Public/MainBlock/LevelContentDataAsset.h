@@ -11,7 +11,7 @@
 /**
  * 
  */
-UCLASS()
+UCLASS(BlueprintType)
 class PROJECTPIPES_API ULevelContentDataAsset : public UDataAsset
 {
 	GENERATED_BODY()

@@ -9,16 +9,16 @@
 /**
  * 
  */
-UCLASS()
+UCLASS(BlueprintType)
 class PROJECTPIPES_API UGenerationPrimaryDataAsset : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 	
 public:
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (AssetBundles = "Town"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<UStaticMesh*> DistrictObjects;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (AssetBundles = "Town"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<UStaticMesh*> Roads;
 };

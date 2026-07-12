@@ -9,8 +9,8 @@
 UENUM(BlueprintType)
 enum class ELevelType : uint8
 {
-	BasicLevel,
 	Town,
+	Shop,
 	Station,
 	Factory,
 	BossLevel

@@ -10,7 +10,7 @@
 /**
  * 
  */
-UCLASS()
+UCLASS(BlueprintType)
 class PROJECTPIPES_API UIngameUIDataAsset : public UDataAsset
 {
 	GENERATED_BODY()

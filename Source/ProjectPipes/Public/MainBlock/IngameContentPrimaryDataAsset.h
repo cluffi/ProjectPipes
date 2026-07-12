@@ -11,7 +11,7 @@
 /**
  * 
  */
-UCLASS()
+UCLASS(BlueprintType)
 class PROJECTPIPES_API UIngameContentPrimaryDataAsset : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
