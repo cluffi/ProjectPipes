@@ -28,53 +28,57 @@ public:
 	FStats GetStats() const { return Stats; }
 
 protected:
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character Controller")
+	TObjectPtr<APlayerController> PC;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character Camera")
 	TObjectPtr<USpringArmComponent> SpringArm;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character Camera")
 	TObjectPtr<UCameraComponent> Camera;
 
 	// Плейсхолдер, по сути капсула, заменить бы на игрока :)
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Visual")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character Visual")
 	TObjectPtr<UStaticMeshComponent> VisualMesh;
 
 	// Конус указывающий на место куда целится перс
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Visual")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character Visual")
 	TObjectPtr<UStaticMeshComponent> AimIndicator;
 
 	// Ввод
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Input")
 	TObjectPtr<UInputMappingContext> DefaultMappingContext;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Input")
 	TObjectPtr<UInputAction> MoveAction;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Input")
 	TObjectPtr<UInputAction> ZoomAction;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Input")
 	TObjectPtr<UInputAction> RotateCameraAction;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
-	TObjectPtr<UInputAction> RotateCameraHoldAction;  
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Input")
+	TObjectPtr<UInputAction> RotateCameraHoldAction;
 
 	// Настройки можно менять ниже
-	UPROPERTY(EditAnywhere, Category = "Camera")
+	UPROPERTY(EditAnywhere, Category = "Character Camera")
 	float MinArmLength = 400.f;
 
-	UPROPERTY(EditAnywhere, Category = "Camera")
+	UPROPERTY(EditAnywhere, Category = "Character Camera")
 	float MaxArmLength = 2500.f;
 
-	UPROPERTY(EditAnywhere, Category = "Camera")
+	UPROPERTY(EditAnywhere, Category = "Character Camera")
 	float ZoomStep = 150.f;
 
-	UPROPERTY(EditAnywhere, Category = "Camera")
+	UPROPERTY(EditAnywhere, Category = "Character Camera")
 	float ZoomInterpSpeed = 10.f;
 
-	UPROPERTY(EditAnywhere, Category = "Camera")
+	UPROPERTY(EditAnywhere, Category = "Character Camera")
 	float CameraRotateSpeed = 1.f;
 
-	UPROPERTY(EditAnywhere, Category = "Aim")
+	UPROPERTY(EditAnywhere, Category = "Character Aim")
 	float AimInterpSpeed = 15.f;
 
 	virtual void BeginPlay() override;

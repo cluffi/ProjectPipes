@@ -75,34 +75,6 @@ APlayerCharacter::APlayerCharacter()
 	AimIndicator->SetRelativeScale3D(FVector(0.3f, 0.3f, 0.3f));
 	AimIndicator->SetRelativeLocation(FVector(55.f, 0.f, 20.f));
 	AimIndicator->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
-
-	// Ассеты ввода грузим прямо здесь, чтобы класс работал и без Blueprint-наследника
-	// (например когда GameMode спавнит именно C++ PlayerCharacter).
-	static ConstructorHelpers::FObjectFinder<UInputMappingContext> ImcFinder(TEXT("/Game/Input/IMC_Default.IMC_Default"));
-	if (ImcFinder.Succeeded())
-	{
-		DefaultMappingContext = ImcFinder.Object;
-	}
-	static ConstructorHelpers::FObjectFinder<UInputAction> MoveFinder(TEXT("/Game/Input/IA_Move.IA_Move"));
-	if (MoveFinder.Succeeded())
-	{
-		MoveAction = MoveFinder.Object;
-	}
-	static ConstructorHelpers::FObjectFinder<UInputAction> ZoomFinder(TEXT("/Game/Input/IA_Zoom.IA_Zoom"));
-	if (ZoomFinder.Succeeded())
-	{
-		ZoomAction = ZoomFinder.Object;
-	}
-	static ConstructorHelpers::FObjectFinder<UInputAction> RotateFinder(TEXT("/Game/Input/IA_RotateCamera.IA_RotateCamera"));
-	if (RotateFinder.Succeeded())
-	{
-		RotateCameraAction = RotateFinder.Object;
-	}
-	static ConstructorHelpers::FObjectFinder<UInputAction> RotateHoldFinder(TEXT("/Game/Input/IA_RotateCameraHold.IA_RotateCameraHold"));
-	if (RotateHoldFinder.Succeeded())
-	{
-		RotateCameraHoldAction = RotateHoldFinder.Object;
-	}
 }
 
 void APlayerCharacter::BeginPlay()
@@ -135,7 +107,7 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+	if (PC = Cast<APlayerController>(GetController()))
 	{
 		if (ULocalPlayer* LP = PC->GetLocalPlayer())
 		{
@@ -143,10 +115,22 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 			{
 				if (DefaultMappingContext)
 				{
-					InputSys->AddMappingContext(DefaultMappingContext, 0);
+					FModifyContextOptions Options;
+					Options.bNotifyUserSettings = true;
+					InputSys->AddMappingContext(DefaultMappingContext, 0, Options);
 				}
 			}
 		}
+	}
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	{
+		EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Move);
+		EIC->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Zoom);
+		EIC->BindAction(RotateCameraAction, ETriggerEvent::Triggered, this, &APlayerCharacter::RotateCamera);
+		EIC->BindAction(RotateCameraHoldAction, ETriggerEvent::Started, this, &APlayerCharacter::StartRotateCamera);
+		EIC->BindAction(RotateCameraHoldAction, ETriggerEvent::Completed, this, &APlayerCharacter::StopRotateCamera);
+		EIC->BindAction(RotateCameraHoldAction, ETriggerEvent::Canceled, this, &APlayerCharacter::StopRotateCamera);
 	}
 }
 
@@ -185,11 +169,21 @@ void APlayerCharacter::Zoom(const FInputActionValue& Value)
 void APlayerCharacter::StartRotateCamera(const FInputActionValue& /*Value*/)
 {
 	bRotatingCamera = true;
+
+	if (PC)
+	{
+		PC->bShowMouseCursor = false;
+	}
 }
 
 void APlayerCharacter::StopRotateCamera(const FInputActionValue& /*Value*/)
 {
 	bRotatingCamera = false;
+
+	if (PC)
+	{
+		PC->bShowMouseCursor = true;
+	}
 }
 
 void APlayerCharacter::RotateCamera(const FInputActionValue& Value)
@@ -205,7 +199,6 @@ void APlayerCharacter::RotateCamera(const FInputActionValue& Value)
 
 void APlayerCharacter::UpdateAim(float DeltaSeconds)
 {
-	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (!PC)
 	{
 		return;
